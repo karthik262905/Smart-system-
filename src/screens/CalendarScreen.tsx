@@ -1,8 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useLifeOS } from '../context/LifeOSContext';
-import { TEAM_AVATARS } from '../data/initialData';
 import { CalendarEvent, CategoryDomain } from '../types';
-import { AvatarImg } from '../components/AvatarImg';
 
 const TIME_SLOTS = [
   { label: '08:00 AM', startHour: 8, endHour: 10 },
@@ -627,21 +625,17 @@ export function CalendarScreen() {
 
                 <div className="border-t border-surface-container-highest pt-3 mt-3">
                   <p className="text-[11px] text-outline uppercase mb-2">
-                    Attendees ({selectedEvent.attendeesCount || 3})
+                    Attendees ({selectedEvent.attendeesCount || 1})
                   </p>
-                  <div className="flex items-center -space-x-2 overflow-hidden mb-3">
-                    {TEAM_AVATARS.map((url, idx) => (
-                      <AvatarImg
-                        key={url}
-                        src={url}
-                        alt={`Attendee ${idx + 1}`}
-                        fallbackText={`T${idx + 1}`}
-                        className="inline-block h-7 w-7 rounded-full ring-2 ring-surface object-cover"
-                      />
-                    ))}
-                    <div className="flex items-center justify-center h-7 w-7 rounded-full bg-primary-container text-on-primary-container text-[11px] font-semibold ring-2 ring-surface">
-                      +1
-                    </div>
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-primary-container text-on-primary-container text-[11px] font-semibold">
+                      {selectedEvent.attendeesCount || 1}
+                    </span>
+                    <span className="text-xs text-on-surface-variant">
+                      {(selectedEvent.attendeesCount || 1) === 1
+                        ? 'Just you'
+                        : `${selectedEvent.attendeesCount} invited`}
+                    </span>
                   </div>
                   <p className="text-[11px] text-outline uppercase mb-1.5">Reminders</p>
                   <div className="flex items-center gap-2 text-xs text-on-surface-variant bg-surface-container-lowest p-2 rounded-lg">

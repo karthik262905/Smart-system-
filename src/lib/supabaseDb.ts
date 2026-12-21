@@ -1,4 +1,4 @@
-import { createInitialLifeOSState, DEFAULT_PROFILE, DEFAULT_SETTINGS } from '../data/initialData';
+import { DEFAULT_PROFILE, DEFAULT_SETTINGS } from '../data/initialData';
 import { supabase } from '../supabaseClient.js';
 import {
   AppSettings,
@@ -346,118 +346,6 @@ export async function clearAllUserTables(userId: string): Promise<{ error?: stri
   return firstErr ? { error: firstErr.message } : {};
 }
 
-export async function seedUserWorkspace(
-  userId: string,
-  userEmail: string,
-  firstName: string,
-  lastName: string
-): Promise<{ data?: Partial<LifeOSState>; error?: string }> {
-  const sample = createInitialLifeOSState();
-  const profile: UserProfile = {
-    ...DEFAULT_PROFILE,
-    email: userEmail || DEFAULT_PROFILE.email,
-    firstName: firstName || DEFAULT_PROFILE.firstName,
-    lastName: lastName || DEFAULT_PROFILE.lastName,
-    userId,
-  };
-
-  const clearRes = await clearAllUserTables(userId);
-  if (clearRes.error) return { error: clearRes.error };
-
-  const profRes = await saveProfileAndSettings(userId, profile, sample.settings);
-  if (profRes.error) return { error: profRes.error };
-
-  const [evRes, tRes, pRes, txRes, bRes, aRes, hRes, gRes, sRes, nRes, alRes] = await Promise.all([
-    supabase.from('calendar_events').insert(sample.events.map((e) => toEventRow(userId, e))).select(),
-    supabase.from('tasks').insert(sample.tasks.map((t) => toTaskRow(userId, t))).select(),
-    supabase.from('projects').insert(sample.projects.map((p) => toProjectRow(userId, p))).select(),
-    supabase.from('transactions').insert(sample.transactions.map((tx) => toTransactionRow(userId, tx))).select(),
-    supabase.from('budgets').insert(sample.budgets.map((b) => toBudgetRow(userId, b))).select(),
-    supabase.from('financial_accounts').insert(sample.accounts.map((a) => toAccountRow(userId, a))).select(),
-    supabase.from('habits').insert(sample.habits.map((h) => toHabitRow(userId, h))).select(),
-    supabase.from('goals').insert(sample.goals.map((g) => toGoalRow(userId, g))).select(),
-    supabase
-      .from('workspace_suggestions')
-      .insert(
-        sample.approvals.map((a) => ({
-          user_id: userId,
-          module_tag: a.moduleTag,
-          title: a.title,
-          description: a.description,
-          source_data: a.sourceData,
-          expected_benefit: a.expectedBenefit,
-          impact_badge: a.impactBadge,
-          time_ago: a.timeAgo,
-          accent: a.accent,
-          icon: a.icon,
-          action_type: a.actionType,
-          status: a.status,
-        }))
-      )
-      .select(),
-    supabase
-      .from('notifications')
-      .insert(
-        sample.notifications.map((n) => ({
-          user_id: userId,
-          category: n.category,
-          title: n.title,
-          description: n.description,
-          time_ago: n.timeAgo,
-          unread: n.unread,
-          link_label: n.linkLabel,
-          target_route: n.targetRoute,
-        }))
-      )
-      .select(),
-    supabase
-      .from('audit_logs')
-      .insert(
-        sample.auditLogs.map((l) => ({
-          user_id: userId,
-          timestamp_label: l.timestamp,
-          action: l.action,
-          module: l.module,
-          outcome: l.outcome,
-        }))
-      )
-      .select(),
-  ]);
-
-  const anyErr =
-    evRes.error ||
-    tRes.error ||
-    pRes.error ||
-    txRes.error ||
-    bRes.error ||
-    aRes.error ||
-    hRes.error ||
-    gRes.error ||
-    sRes.error ||
-    nRes.error ||
-    alRes.error;
-
-  if (anyErr) return { error: anyErr.message };
-
-  return {
-    data: {
-      profile,
-      settings: sample.settings,
-      events: (evRes.data || []).map(mapEvent),
-      tasks: (tRes.data || []).map(mapTask),
-      projects: (pRes.data || []).map(mapProject),
-      transactions: (txRes.data || []).map(mapTransaction),
-      budgets: (bRes.data || []).map(mapBudget),
-      accounts: (aRes.data || []).map(mapAccount),
-      habits: (hRes.data || []).map(mapHabit),
-      goals: (gRes.data || []).map(mapGoal),
-      approvals: (sRes.data || []).map(mapSuggestion),
-      notifications: (nRes.data || []).map(mapNotification),
-      auditLogs: (alRes.data || []).map(mapAuditLog),
-    },
-  };
-}
-
 export async function loadUserWorkspace(
   userId: string,
   userEmail: string,
@@ -469,14 +357,36 @@ export async function loadUserWorkspace(
     return { error: profileQuery.error.message };
   }
 
-  // First-time authenticated user: initialize their workspace in Supabase
+  // First-time authenticated user: initialize a clean empty workspace in Supabase
   if (!profileQuery.data) {
-    return seedUserWorkspace(
+    const cleanProfile: UserProfile = {
+      ...DEFAULT_PROFILE,
+      email: userEmail || '',
+      firstName: metaFirstName || userEmail.split('@')[0] || '',
+      lastName: metaLastName || '',
       userId,
-      userEmail,
-      metaFirstName || userEmail.split('@')[0] || DEFAULT_PROFILE.firstName,
-      metaLastName
-    );
+    };
+    const cleanSettings: AppSettings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS)) as AppSettings;
+    const profRes = await saveProfileAndSettings(userId, cleanProfile, cleanSettings);
+    if (profRes.error) return { error: profRes.error };
+
+    return {
+      data: {
+        profile: cleanProfile,
+        settings: cleanSettings,
+        events: [],
+        tasks: [],
+        projects: [],
+        transactions: [],
+        budgets: [],
+        accounts: [],
+        habits: [],
+        goals: [],
+        approvals: [],
+        notifications: [],
+        auditLogs: [],
+      },
+    };
   }
 
   const [evRes, tRes, pRes, txRes, bRes, aRes, hRes, gRes, sRes, nRes, alRes] = await Promise.all([

@@ -8,7 +8,7 @@ interface AvatarImgProps {
   className?: string;
 }
 
-export function AvatarImg({ src, alt, fallbackText = 'SM', className = 'w-8 h-8 rounded-full object-cover' }: AvatarImgProps) {
+export function AvatarImg({ src, alt, fallbackText = 'LO', className = 'w-8 h-8 rounded-full object-cover' }: AvatarImgProps) {
   const [failed, setFailed] = useState(false);
   const [resolvedSrc, setResolvedSrc] = useState<string>(() => (isStorageFilePath(src) ? '' : src));
 

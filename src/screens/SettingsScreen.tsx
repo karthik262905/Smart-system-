@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AvatarImg } from '../components/AvatarImg';
 import { useLifeOS } from '../context/LifeOSContext';
-import { STITCH_AVATAR_URL, TEAM_AVATARS } from '../data/initialData';
 import { deleteUserFile, isStorageFilePath, uploadUserFile } from '../lib/supabaseStorage';
 import { AppSettings, CurrencyCode } from '../types';
 
@@ -136,7 +135,6 @@ export function SettingsScreen() {
     updateSettings,
     updatePassword,
     clearWorkspaceData,
-    resetDemoData,
     deleteUserAccount,
     signOut,
     showToast: showGlobalToast,
@@ -226,20 +224,6 @@ export function SettingsScreen() {
     setRole(state.profile.role);
     setBio(state.profile.bio);
     showToast('Unsaved profile edits discarded.');
-  };
-
-  const handleCycleAvatar = async () => {
-    const previousAvatar = state.profile.avatarUrl;
-    const pool = [STITCH_AVATAR_URL, ...TEAM_AVATARS];
-    const currentIdx = pool.indexOf(previousAvatar);
-    const nextUrl = pool[(currentIdx + 1) % pool.length];
-    const res = await updateProfile({ avatarUrl: nextUrl });
-    if (!res.error) {
-      if (isStorageFilePath(previousAvatar)) {
-        await deleteUserFile(previousAvatar);
-      }
-      showToast('Avatar updated.');
-    }
   };
 
   const handleFileAvatar = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -507,16 +491,9 @@ export function SettingsScreen() {
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="bg-card border border-border hover:bg-muted text-on-surface text-sm font-semibold px-4 py-2 rounded-xl transition-all cursor-pointer"
-                    >
-                      Upload photo
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleCycleAvatar}
                       className="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-all cursor-pointer"
                     >
-                      Switch preset
+                      Upload photo
                     </button>
                     <button
                       type="button"
@@ -1043,14 +1020,6 @@ export function SettingsScreen() {
                     >
                       Download CSV
                     </button>
-                    <a
-                      href="/lifeos-application.zip"
-                      download="lifeos-application.zip"
-                      className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold rounded-xl transition-all inline-flex items-center gap-1.5"
-                    >
-                      <span className="material-symbols-outlined text-base">folder_zip</span>
-                      <span>App (.zip)</span>
-                    </a>
                   </div>
                 </div>
 
@@ -1082,20 +1051,10 @@ export function SettingsScreen() {
                 <div className="space-y-1">
                   <h4 className="text-base font-bold text-on-surface">Manage Workspace Records</h4>
                   <p className="text-sm text-on-surface-variant max-w-xl leading-relaxed">
-                    Restore sample data or clear all tasks, events, projects, budgets, transactions, habits, and goals from your workspace.
+                    Clear all tasks, events, projects, budgets, transactions, habits, and goals from your workspace.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3 shrink-0">
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      const res = await resetDemoData();
-                      if (!res.error) showToast('Sample workspace data restored.');
-                    }}
-                    className="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-all cursor-pointer"
-                  >
-                    Restore Sample Data
-                  </button>
                   <button
                     type="button"
                     onClick={() => setConfirmModal('reset')}

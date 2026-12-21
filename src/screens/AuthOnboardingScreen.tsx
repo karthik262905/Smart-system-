@@ -1070,17 +1070,6 @@ export function AuthOnboardingScreen({
                 )}
               </>
             )}
-
-            <div className="mt-6 pt-4 border-t border-[rgba(245,239,226,0.1)] flex justify-center">
-              <a
-                href="/lifeos-application.zip"
-                download="lifeos-application.zip"
-                className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#f5efe2]/55 hover:text-[#dcc8ff] transition-colors"
-              >
-                <span className="material-symbols-outlined text-sm">folder_zip</span>
-                <span>Download Full Application (.zip)</span>
-              </a>
-            </div>
           </div>
         </main>
 

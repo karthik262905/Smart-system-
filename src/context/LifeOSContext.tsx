@@ -29,7 +29,6 @@ import {
   markNotificationReadDb,
   clearReadNotificationsDb,
   saveProfileAndSettings,
-  seedUserWorkspace,
   updateAccountDb,
   updateBudgetDb,
   updateEventDb,
@@ -117,7 +116,6 @@ interface LifeOSContextValue {
   updateProfile: (updates: Partial<UserProfile>) => Promise<ActionResult>;
   updateSettings: (updates: Partial<AppSettings>) => Promise<ActionResult>;
   clearWorkspaceData: () => Promise<ActionResult>;
-  resetDemoData: () => Promise<ActionResult>;
   deleteUserAccount: () => Promise<ActionResult>;
   // Calendar
   addEvent: (event: Omit<CalendarEvent, 'id'>) => Promise<ActionResult>;
@@ -519,32 +517,6 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
       settings: prev.settings,
     }));
     showToast('success', 'Workspace records cleared.');
-    return {};
-  };
-
-  const resetDemoData = async (): Promise<ActionResult> => {
-    const uid = await getActiveUserId();
-    if (!uid) return { error: 'Not authenticated.' };
-    const res = await seedUserWorkspace(
-      uid,
-      state.profile.email || DEFAULT_PROFILE.email,
-      state.profile.firstName || DEFAULT_PROFILE.firstName,
-      state.profile.lastName || DEFAULT_PROFILE.lastName
-    );
-    if (res.error) {
-      showToast('error', res.error);
-      return { error: res.error };
-    }
-    if (res.data) {
-      setState((prev) => ({
-        ...prev,
-        ...res.data,
-        isAuthenticated: true,
-        profile: res.data?.profile || prev.profile,
-        settings: res.data?.settings || prev.settings,
-      }));
-    }
-    showToast('success', 'Restored sample LifeOS workspace data.');
     return {};
   };
 
@@ -1244,7 +1216,6 @@ export function LifeOSProvider({ children }: { children: React.ReactNode }) {
         updateProfile,
         updateSettings,
         clearWorkspaceData,
-        resetDemoData,
         deleteUserAccount,
         addEvent,
         updateEvent,

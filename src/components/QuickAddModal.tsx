@@ -18,7 +18,7 @@ export function QuickAddModal({ open, onClose }: QuickAddModalProps) {
   const [priority, setPriority] = useState<PriorityLevel>('High');
   const [amount, setAmount] = useState('');
   const [txCategory, setTxCategory] = useState('Food & Dining');
-  const [account, setAccount] = useState(state.accounts[0]?.name || 'HDFC Salary A/C');
+  const [account, setAccount] = useState(state.accounts[0]?.name || 'Primary Account');
   const [eventStart, setEventStart] = useState('15:00');
   const [eventEnd, setEventEnd] = useState('16:00');
   const [location, setLocation] = useState('Google Meet');
@@ -51,7 +51,7 @@ export function QuickAddModal({ open, onClose }: QuickAddModalProps) {
         category,
         priority,
         status: 'To do',
-        project: category === 'Professional' ? 'Infra Scale' : 'Personal',
+        project: category === 'Professional' ? 'General' : 'Personal',
         dueLabel: 'Today, 6:00 PM',
         dueDateTime: `${todayIso}T18:00`,
         estimatedDuration: '45m',
@@ -175,7 +175,7 @@ export function QuickAddModal({ open, onClose }: QuickAddModalProps) {
                   : tab === 'event'
                   ? 'e.g., Design Crit Sync'
                   : tab === 'expense'
-                  ? 'e.g., Third Wave Coffee'
+                  ? 'e.g., Coffee shop'
                   : 'e.g., Evening Walk (30m)'
               }
               className="w-full bg-surface-container-low px-4 py-3 rounded-xl text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary"
@@ -312,11 +312,15 @@ export function QuickAddModal({ open, onClose }: QuickAddModalProps) {
                     onChange={(e) => setAccount(e.target.value)}
                     className="w-full bg-surface-container-low px-4 py-3 rounded-xl text-sm text-on-surface outline-none"
                   >
-                    {state.accounts.map((acc) => (
-                      <option key={acc.id} value={acc.name}>
-                        {acc.name}
-                      </option>
-                    ))}
+                    {state.accounts.length > 0 ? (
+                      state.accounts.map((acc) => (
+                        <option key={acc.id} value={acc.name}>
+                          {acc.name}
+                        </option>
+                      ))
+                    ) : (
+                      <option value="Primary Account">Primary Account</option>
+                    )}
                   </select>
                 </div>
               </div>
