@@ -381,38 +381,71 @@
 }
 
 /* Subtle living ambient background drift behind floating workspace panels */
+/* Living LifeOS ambient: layered teal/emerald light, fine topology and slow drift.
+   Kept behind surfaces so data remains the visual priority. */
 .fy-bg-ambient {
   position: fixed;
-  inset: -12%;
+  inset: -14%;
   z-index: 0;
+  overflow: hidden;
   pointer-events: none;
   background:
-    radial-gradient(42% 38% at 16% 18%, color-mix(in srgb, var(--fy-400) 20%, transparent), transparent 68%),
-    radial-gradient(38% 36% at 86% 22%, color-mix(in srgb, var(--color-secondary) 14%, transparent), transparent 70%),
-    radial-gradient(44% 40% at 72% 84%, color-mix(in srgb, var(--fy-600) 16%, transparent), transparent 72%),
-    radial-gradient(36% 32% at 24% 82%, color-mix(in srgb, var(--color-tertiary) 10%, transparent), transparent 70%);
-  animation: fy-ambient-drift 20s ease-in-out infinite alternate;
-  will-change: transform;
+    radial-gradient(38% 34% at 12% 14%, rgb(45 140 123 / 0.13), transparent 72%),
+    radial-gradient(34% 36% at 88% 20%, rgb(214 154 50 / 0.09), transparent 72%),
+    radial-gradient(46% 42% at 74% 88%, rgb(23 107 91 / 0.12), transparent 74%),
+    radial-gradient(34% 34% at 18% 82%, rgb(111 177 143 / 0.10), transparent 72%);
+  animation: fy-ambient-drift 28s ease-in-out infinite alternate;
+  contain: strict;
 }
-
+.fy-bg-ambient::before {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 32% 38%, rgb(45 140 123 / 0.14), transparent 44%),
+    radial-gradient(ellipse at 72% 64%, rgb(214 154 50 / 0.08), transparent 40%);
+  filter: blur(34px);
+  transform: translate3d(-2%, 1%, 0) scale(1);
+  animation: fy-ambient-orbit 34s ease-in-out infinite alternate;
+}
+.fy-bg-ambient::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  background-image:
+    radial-gradient(circle, color-mix(in srgb, var(--fy-700) 34%, transparent) 0.8px, transparent 1px),
+    linear-gradient(115deg, transparent 0 48%, rgb(45 140 123 / 0.10) 49%, transparent 50% 100%);
+  background-size: 28px 28px, 100% 100%;
+  background-position: 0 0, 0 0;
+  mask-image: radial-gradient(ellipse at 50% 46%, #000 8%, transparent 76%);
+  animation: fy-ambient-grid 46s linear infinite;
+}
 .dark .fy-bg-ambient {
   background:
-    radial-gradient(42% 38% at 16% 18%, color-mix(in srgb, var(--fy-600) 20%, transparent), transparent 68%),
-    radial-gradient(38% 36% at 86% 22%, rgb(45 140 130 / 0.14), transparent 70%),
-    radial-gradient(44% 40% at 72% 84%, color-mix(in srgb, var(--fy-700) 18%, transparent), transparent 72%),
-    radial-gradient(36% 32% at 24% 82%, rgb(110 85 180 / 0.1), transparent 70%);
+    radial-gradient(38% 34% at 12% 14%, rgb(85 179 156 / 0.16), transparent 72%),
+    radial-gradient(34% 36% at 88% 20%, rgb(231 179 94 / 0.08), transparent 72%),
+    radial-gradient(46% 42% at 74% 88%, rgb(45 140 123 / 0.14), transparent 74%),
+    radial-gradient(34% 34% at 18% 82%, rgb(111 177 143 / 0.08), transparent 72%);
 }
-
+.dark .fy-bg-ambient::before {
+  background:
+    radial-gradient(ellipse at 32% 38%, rgb(85 179 156 / 0.18), transparent 44%),
+    radial-gradient(ellipse at 72% 64%, rgb(231 179 94 / 0.07), transparent 40%);
+}
 @keyframes fy-ambient-drift {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(2.5%, -1.8%, 0) scale(1.04);
-  }
-  100% {
-    transform: translate3d(-2%, 2.2%, 0) scale(1.02);
-  }
+  0% { transform: translate3d(-1%, 0, 0) scale(1); }
+  50% { transform: translate3d(1.2%, -1.4%, 0) scale(1.025); }
+  100% { transform: translate3d(-0.8%, 1.2%, 0) scale(1.015); }
+}
+@keyframes fy-ambient-orbit {
+  0% { transform: translate3d(-2%, 1%, 0) scale(0.96) rotate(-4deg); }
+  100% { transform: translate3d(2%, -1%, 0) scale(1.06) rotate(4deg); }
+}
+@keyframes fy-ambient-grid {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 56px 28px, 0 0; }
 }
 
 .fy-swirl::before {
@@ -715,6 +748,8 @@ a[href]:active {
     animation-duration: 0.01ms !important;
   }
   .fy-bg-ambient,
+  .fy-bg-ambient::before,
+  .fy-bg-ambient::after,
   .fy-swirl::before {
     animation: none !important;
   }
