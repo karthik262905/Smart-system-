@@ -257,10 +257,10 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
     () => ({
       overview: '#1d7347',
       tasks: '#2563eb',
-      calendar: '#7c3aed',
+      calendar: '#176B5B',
       projects: '#0f766e',
       finance: '#16a34a',
-      'habits-and-goals': '#db2777',
+      'habits-and-goals': '#2D8C7B',
       insights: '#0284c7',
       notifications: '#e11d48',
       settings: '#475569',
