@@ -13,15 +13,13 @@ import {
   Check,
   ChevronUp,
   ListChecks,
-  Pause,
-  Play,
   Plus,
-  Square,
   Wallet,
 } from 'lucide-react';
 import { useLifeOS } from '../context/LifeOSContext';
 import { formatCurrency } from '../data/initialData';
 import { QuickAddModal } from '../components/QuickAddModal';
+import { FluidType } from '../components/ui/fluid-type';
 
 const E_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const E_INOUT: [number, number, number, number] = [0.65, 0, 0.35, 1];
@@ -33,11 +31,6 @@ const PICO_CLASSES = [
   'rounded-full [background:conic-gradient(from_200deg,#f59f00_0_50%,#fd7e14_0_75%,transparent_0)]',
   'rounded-[8px] [background:radial-gradient(circle_at_50%_30%,#e8590c_0_5px,transparent_5.5px),radial-gradient(circle_at_28%_70%,#6741d9_0_5px,transparent_5.5px),radial-gradient(circle_at_72%_70%,#364fc7_0_5px,transparent_5.5px)]',
 ];
-
-const hms = (s: number) =>
-  [s / 3600, (s % 3600) / 60, s % 60]
-    .map((v) => String(Math.floor(v)).padStart(2, '0'))
-    .join(':');
 
 function CountUp({ value, suffix = '' }: { value: number; suffix?: string }) {
   const reduce = useReducedMotion();
@@ -69,25 +62,6 @@ function CountUp({ value, suffix = '' }: { value: number; suffix?: string }) {
       {Math.round(display)}
       {suffix}
     </>
-  );
-}
-
-function Digit({ d }: { d: number }) {
-  return (
-    <span className="inline-block h-[1.15em] overflow-hidden leading-[1.15]">
-      <motion.span
-        className="grid"
-        initial={{ y: '0%' }}
-        animate={{ y: `${-d * 10}%` }}
-        transition={{ duration: 0.45, ease: E_OUT }}
-      >
-        {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
-          <span key={n} className="h-[1.15em]">
-            {n}
-          </span>
-        ))}
-      </motion.span>
-    </span>
   );
 }
 
@@ -203,49 +177,11 @@ export function DashboardScreen() {
     toggleTaskComplete,
     toggleHabitToday,
     resolveScheduleConflicts,
-    showToast,
   } = useLifeOS();
 
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [listTab, setListTab] = useState<'priorities' | 'habits'>('priorities');
   const [selectedBar, setSelectedBar] = useState(new Date().getDay());
-
-  // Live focus stopwatch (matches Fernly's Time Tracker swirl card)
-  const [tracker, setTracker] = useState<{ acc: number; since: number | null }>({
-    acc: 0,
-    since: null,
-  });
-  const [now, setNow] = useState(() => Date.now());
-
-  useEffect(() => {
-    if (tracker.since === null) return;
-    const id = window.setInterval(() => setNow(Date.now()), 250);
-    return () => window.clearInterval(id);
-  }, [tracker.since]);
-
-  const elapsed = Math.floor(
-    tracker.acc + (tracker.since !== null ? Math.max(0, now - tracker.since) / 1000 : 0)
-  );
-  const digits = hms(elapsed).replace(/:/g, '').split('').map(Number);
-
-  const handleTracker = (action: 'toggle' | 'stop') => {
-    const t = Date.now();
-    setNow(t);
-    if (action === 'toggle') {
-      setTracker((s) =>
-        s.since !== null
-          ? { acc: s.acc + (t - s.since) / 1000, since: null }
-          : { acc: s.acc, since: t }
-      );
-      return;
-    }
-    if (elapsed > 0) {
-      showToast('success', `Focus session logged: ${hms(elapsed)}`);
-    } else {
-      showToast('success', 'Timer is already at zero');
-    }
-    setTracker({ acc: 0, since: null });
-  };
 
   // Real LifeOS derived stats
   const pendingTasks = useMemo(
@@ -396,6 +332,24 @@ export function DashboardScreen() {
             View Tasks
           </MagneticButton>
         </div>
+      </div>
+
+      {/* Liquid-Glass Smart System Banner */}
+      <div className="relative mb-4 h-[138px] w-full overflow-hidden rounded-[22px] border border-white/50 bg-white/40 shadow-[var(--fy-shadow)] backdrop-blur-[6px] sm:h-[172px] lg:h-[196px]">
+        <FluidType
+          lines={['Smart System']}
+          colors={['#0f766e', '#34d399', '#e8321f', '#ff8a1f']}
+          outline="rgba(15,32,26,0.58)"
+          light
+          aberration={50}
+          spill={0.16}
+          linger={1}
+          swirl={1}
+          className="font-['Host_Grotesk','Plus_Jakarta_Sans',sans-serif] font-bold tracking-[-0.04em]"
+        />
+        <p className="pointer-events-none absolute inset-x-0 bottom-2.5 text-center text-[11px] font-medium uppercase tracking-[0.14em] text-neutral-500 sm:bottom-3">
+          Move through the letters
+        </p>
       </div>
 
       {/* 4 Fernly KPI Stat Cards */}
@@ -880,7 +834,7 @@ export function DashboardScreen() {
           </section>
         </div>
 
-        {/* Right Column (3 cols on xl): Projects + Swirl Focus Timer */}
+        {/* Right Column (3 cols on xl): Projects */}
         <div className="flex flex-col gap-4 xl:col-span-3">
           {/* Projects List Card */}
           <section className="fy-card flex flex-1 flex-col p-[18px] sm:p-5">
@@ -954,54 +908,6 @@ export function DashboardScreen() {
                 </div>
               </div>
             )}
-          </section>
-
-          {/* Fernly Swirl Time Tracker Card */}
-          <section
-            aria-label="Focus Time Tracker"
-            className="fy-swirl flex min-h-[210px] flex-col rounded-[20px] p-[18px] shadow-[var(--fy-shadow)] sm:p-5"
-          >
-            <h2 className="text-[18px] font-medium tracking-[-0.02em]">Time Tracker</h2>
-            <p
-              role="timer"
-              aria-label={`Tracked time ${hms(elapsed)}`}
-              className="mt-auto flex justify-center pt-3 text-center text-[38px] font-semibold tracking-[-0.02em] xl:text-[40px]"
-            >
-              <span aria-hidden="true" className="flex">
-                {digits.map((d, i) => (
-                  <span key={i} className="flex">
-                    {i === 2 || i === 4 ? <span className="px-[0.02em]">:</span> : null}
-                    <Digit d={d} />
-                  </span>
-                ))}
-              </span>
-            </p>
-            <div className="mt-4 flex justify-center gap-3">
-              <motion.button
-                type="button"
-                whileHover={{ scale: 1.07 }}
-                whileTap={{ scale: 0.94 }}
-                onClick={() => handleTracker('toggle')}
-                aria-label={tracker.since !== null ? 'Pause timer' : 'Start timer'}
-                className="grid h-12 w-12 place-items-center rounded-full bg-[#f1f8f3] text-[var(--fy-950)] outline-none focus-visible:shadow-[0_0_0_3px_var(--fy-deep),0_0_0_5px_#f1f8f3] cursor-pointer"
-              >
-                {tracker.since !== null ? (
-                  <Pause className="h-5 w-5" fill="currentColor" strokeWidth={0} />
-                ) : (
-                  <Play className="h-5 w-5 translate-x-px" fill="currentColor" strokeWidth={0} />
-                )}
-              </motion.button>
-              <motion.button
-                type="button"
-                whileHover={{ scale: 1.07 }}
-                whileTap={{ scale: 0.94 }}
-                onClick={() => handleTracker('stop')}
-                aria-label="Stop and log focus session"
-                className="grid h-12 w-12 place-items-center rounded-full bg-[#d63a3a] text-[#f1f8f3] outline-none focus-visible:shadow-[0_0_0_3px_var(--fy-deep),0_0_0_5px_#f1f8f3] cursor-pointer"
-              >
-                <Square className="h-[17px] w-[17px]" fill="currentColor" strokeWidth={0} />
-              </motion.button>
-            </div>
           </section>
         </div>
       </div>

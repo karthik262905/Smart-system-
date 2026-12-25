@@ -18,13 +18,13 @@ import {
   UserRound,
   Wallet,
   X,
-  Flag,
   type LucideIcon,
 } from 'lucide-react';
 import { useLifeOS } from '../context/LifeOSContext';
 import { RouteId } from '../types';
 import { AvatarImg } from './AvatarImg';
 import { AnimatedTabBar, type TabItem } from './ui/animated-tab-bar';
+import { WaterRippleCarousel, type Slide } from './ui/water-ripple-carousel';
 
 const E_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const E_IN: [number, number, number, number] = [0.4, 0, 1, 1];
@@ -79,6 +79,69 @@ const PHONE_MORE = NAV_GROUPS.map((g) => ({
   ...g,
   items: g.items.filter((n) => !PHONE_IDS.includes(n.id)),
 })).filter((g) => g.items.length > 0);
+
+const unsplash = (id: string) =>
+  `https://images.unsplash.com/photo-${id}?q=80&w=1800&auto=format&fit=crop`;
+
+const NAV_ROUTE_ORDER: RouteId[] = [
+  'overview',
+  'tasks',
+  'calendar',
+  'projects',
+  'finance',
+  'habits-and-goals',
+  'insights',
+  'notifications',
+  'settings',
+];
+
+const NAV_SLIDES: Slide[] = [
+  {
+    image: unsplash('1506905925346-21bda4d32df4'),
+    title: 'Overview',
+    caption: 'Your unified personal and professional command view.',
+  },
+  {
+    image: unsplash('1501785888041-af3ef285b470'),
+    title: 'Tasks',
+    caption: 'Clear priorities, clean boards, and steady momentum.',
+  },
+  {
+    image: unsplash('1469474968028-56623f02e42e'),
+    title: 'Calendar',
+    caption: 'Time blocks, meetings, and your daily rhythm.',
+  },
+  {
+    image: unsplash('1464822759023-fed622ff2c3b'),
+    title: 'Projects',
+    caption: 'Active initiatives, deadlines, and key milestones.',
+  },
+  {
+    image: unsplash('1500534314209-a25ddb2bd429'),
+    title: 'Finance',
+    caption: 'Accounts, cash flow, and monthly budget balance.',
+  },
+  {
+    image: '/assets/aistudio/image_e9efbc86.png',
+    title: 'Habits & Goals',
+    caption: 'Daily consistency and long-horizon progress.',
+  },
+  {
+    image: unsplash('1470071459604-3b5ec3a7fe05'),
+    title: 'Insights',
+    caption: 'Trends, completion velocity, and streak clarity.',
+  },
+  {
+    image: '/assets/aistudio/image_4c1f5598.png',
+    title: 'Alerts',
+    caption: 'Reminders, conflicts, and timely workspace updates.',
+  },
+  {
+    image: '/assets/aistudio/image_62dfcff3.png',
+    title: 'Settings',
+    caption: 'Workspace preferences, privacy, and account controls.',
+  },
+];
 
 function LifeOSMark({ className = '' }: { className?: string }) {
   return (
@@ -135,11 +198,6 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
   const openTasksCount = useMemo(
     () => state.tasks.filter((t) => t.status !== 'Completed').length,
     [state.tasks]
-  );
-  const doneTasksCount = state.tasks.length - openTasksCount;
-  const completionPct = useMemo(
-    () => (state.tasks.length > 0 ? Math.round((doneTasksCount / state.tasks.length) * 100) : 0),
-    [doneTasksCount, state.tasks.length]
   );
 
   const isDark = useMemo(() => {
@@ -308,7 +366,19 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="relative min-h-[100dvh] w-full overflow-x-hidden bg-background text-foreground">
-      <div className="fy-bg-ambient" aria-hidden="true" />
+      {/* Full-screen WebGL water-ripple background changing per navigation route */}
+      <div className="fixed inset-0 z-0 pointer-events-none" aria-hidden="true">
+        <WaterRippleCarousel
+          slides={NAV_SLIDES}
+          activeIndex={Math.max(0, NAV_ROUTE_ORDER.indexOf(activeRoute))}
+          height="100%"
+          duration={1650}
+          strength={1.05}
+          autoplay={0}
+          backgroundOnly
+        />
+        <div className="absolute inset-0 bg-black/8 dark:bg-black/26" />
+      </div>
       <div className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-[100rem] gap-[14px] p-2.5 sm:p-[14px] lg:h-[100dvh] lg:min-h-0 lg:overflow-hidden">
         {/* Floating Sidebar matching Fernly */}
         <motion.aside
@@ -316,7 +386,7 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6, ease: E_OUT }}
-          className="fy-scroll hidden h-full w-[232px] flex-none flex-col overflow-y-auto overscroll-contain rounded-[26px] bg-muted pb-[18px] pt-[22px] lg:flex xl:w-[256px]"
+          className="fy-scroll hidden h-full w-[232px] flex-none flex-col overflow-y-auto overscroll-contain rounded-[26px] border border-white/35 bg-white/24 pb-[18px] pt-[22px] backdrop-blur-md dark:border-white/15 dark:bg-black/30 lg:flex xl:w-[256px]"
         >
           <button
             type="button"
@@ -389,34 +459,6 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
               </nav>
             ))}
           </div>
-
-          {/* Fernly Swirl Summary Card powered by real LifeOS tasks */}
-          <div className="fy-swirl mx-[18px] mt-6 rounded-[20px] px-4 pb-4 pt-[18px]">
-            <span className="grid h-[26px] w-[26px] place-items-center rounded-full bg-[#eef6f1] text-[#071a10]">
-              <Flag className="h-[13px] w-[13px]" strokeWidth={2.2} />
-            </span>
-            <p className="mt-3 max-w-[11em] text-[18px] font-semibold leading-[1.2] tracking-[-0.02em]">
-              Workspace pulse
-            </p>
-            <p className="mt-1.5 text-xs text-[#b9d4c3] tabular-nums">
-              {openTasksCount} open tasks · {completionPct}% done
-            </p>
-            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[rgb(238_246_241/0.18)]">
-              <motion.div
-                className="h-full origin-left rounded-full bg-[#eef6f1]"
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: completionPct / 100 }}
-                transition={{ duration: 0.9, ease: E_OUT, delay: 0.35 }}
-              />
-            </div>
-            <button
-              type="button"
-              onClick={() => handleNavigate('tasks')}
-              className="mt-4 block w-full rounded-full bg-[var(--fy-800)] py-2.5 text-center text-[13px] font-semibold text-inherit transition-colors hover:bg-[var(--fy-700)] focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_#eef6f1] cursor-pointer"
-            >
-              Open board
-            </button>
-          </div>
         </motion.aside>
 
         {/* Main Column */}
@@ -426,7 +468,7 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, ease: E_OUT, delay: 0.05 }}
-            className="relative z-30 flex items-center gap-2 rounded-[22px] bg-muted p-2.5 sm:gap-3 sm:rounded-[26px] sm:px-4 sm:py-3"
+            className="relative z-30 flex items-center gap-2 rounded-[22px] border border-white/35 bg-white/24 p-2.5 backdrop-blur-md dark:border-white/15 dark:bg-black/30 sm:gap-3 sm:rounded-[26px] sm:px-4 sm:py-3"
           >
             <button
               type="button"
@@ -473,7 +515,7 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -4, scale: 0.98 }}
                     transition={{ duration: 0.18 }}
-                    className="absolute top-full left-0 right-0 mt-2 rounded-[18px] bg-card p-1.5 shadow-[var(--fy-pop)] overflow-hidden z-50"
+                    className="absolute top-full left-0 right-0 mt-2 rounded-[18px] bg-white/88 backdrop-blur-xl dark:bg-[#121b15]/90 p-1.5 shadow-[var(--fy-pop)] overflow-hidden z-50"
                   >
                     {searchResults.map((res, idx) => (
                       <button
@@ -570,7 +612,7 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
                       animate={{ opacity: 1, scale: 1, y: 0 }}
                       exit={{ opacity: 0, scale: 0.96, y: -4 }}
                       transition={{ duration: 0.18, ease: E_OUT }}
-                      className="absolute right-0 mt-2 w-60 origin-top-right rounded-[18px] bg-card p-1.5 shadow-[var(--fy-pop)] z-50"
+                      className="absolute right-0 mt-2 w-60 origin-top-right rounded-[18px] bg-white/88 backdrop-blur-xl dark:bg-[#121b15]/90 p-1.5 shadow-[var(--fy-pop)] z-50"
                     >
                       <div className="px-3.5 py-2.5 border-b border-border mb-1">
                         <p className="text-sm font-semibold text-foreground truncate">{fullName}</p>
@@ -613,10 +655,10 @@ export function ShellLayout({ children }: { children: React.ReactNode }) {
             </div>
           </motion.header>
 
-          {/* Floating Main Viewport matching Fernly */}
+          {/* Transparent Main Viewport letting the full-screen water-ripple scenes shine through */}
           <main
             ref={mainRef}
-            className="fy-scroll min-w-0 flex-1 rounded-[22px] bg-muted px-3 pb-28 pt-5 sm:rounded-[26px] sm:px-6 sm:pt-6 lg:min-h-0 lg:overflow-y-auto lg:pb-6"
+            className="fy-scroll min-w-0 flex-1 rounded-[22px] border border-transparent bg-transparent px-3 pb-28 pt-5 sm:rounded-[26px] sm:px-6 sm:pt-6 lg:min-h-0 lg:overflow-y-auto lg:pb-6"
           >
             <AnimatePresence mode="wait">
               <motion.div

@@ -140,7 +140,11 @@ export function SettingsScreen() {
     showToast: showGlobalToast,
   } = useLifeOS();
 
-  const [activeTab, setActiveTab] = useState<SettingsTab>('profile');
+  const [activeTab, setActiveTab] = useState<SettingsTab>(() => {
+    if (typeof window === 'undefined') return 'profile';
+    const param = new URLSearchParams(window.location.search).get('tab');
+    return TABS.some((t) => t.id === param) ? (param as SettingsTab) : 'profile';
+  });
   const [saveToast, setSaveToast] = useState('');
   const [savingProfile, setSavingProfile] = useState(false);
   const [upgradeInfoOpen, setUpgradeInfoOpen] = useState(false);
